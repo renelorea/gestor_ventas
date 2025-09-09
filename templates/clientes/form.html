@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Editar Cliente' if cliente else 'Nuevo Cliente' }}</h2>
+<form method="POST">
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Nombre</label>
+      <input type="text" name="nombre" class="form-control" value="{{ cliente.nombre if cliente }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Ciudad</label>
+      <input type="text" name="ciudad" class="form-control" value="{{ cliente.ciudad if cliente }}">
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Teléfonos</label>
+    <input type="text" name="telefonos" class="form-control" placeholder="Separar con comas" 
+           value="{{ ','.join(cliente.telefonos) if cliente }}">
+  </div>
+  <button type="submit" class="btn btn-success">💾 Guardar</button>
+</form>
+{% endblock %}

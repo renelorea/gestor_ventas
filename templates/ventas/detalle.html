@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Detalle de Venta #{{ venta.id }}</h2>
+<p><strong>Cliente:</strong> {{ venta.cliente.nombre }}</p>
+<p><strong>Fecha:</strong> {{ venta.fecha.strftime('%d/%m/%Y %H:%M') }}</p>
+<p><strong>Total:</strong> ${{ "%.2f"|format(venta.total) }}</p>
+
+<h4>Productos</h4>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Producto</th><th>Cantidad</th><th>Precio Unitario</th><th>Subtotal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in venta.partidas %}
+    <tr>
+      <td>{{ item.producto.nombre }}</td>
+      <td>{{ item.cantidad }}</td>
+      <td>${{ "%.2f"|format(item.precio_unitario) }}</td>
+      <td>${{ "%.2f"|format(item.subtotal) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{{ url_for('vista_ventas') }}" class="btn btn-secondary">⬅️ Volver</a>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Clientes</h2>
+<a href="/clientes/nuevo" class="btn btn-primary mb-3">➕ Nuevo Cliente</a>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th><th>Nombre</th><th>Ciudad</th><th>Teléfonos</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in clientes %}
+    <tr>
+      <td>{{ c.id }}</td>
+      <td>{{ c.nombre }}</td>
+      <td>{{ c.ciudad }}</td>
+      <td>
+        {% for t in c.telefonos %}
+          <span class="badge bg-info">{{ t.telefono }}</span>
+        {% endfor %}
+      </td>
+      <td>
+        <a href="/clientes/{{ c.id }}/editar" class="btn btn-sm btn-warning">✏️</a>
+        <a href="/clientes/{{ c.id }}/eliminar" class="btn btn-sm btn-danger">🗑️</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

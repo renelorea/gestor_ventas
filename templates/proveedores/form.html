@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Editar Proveedor' if proveedor else 'Nuevo Proveedor' }}</h2>
+<form method="POST">
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Nombre</label>
+      <input type="text" name="nombre" class="form-control" value="{{ proveedor.nombre if proveedor }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Teléfono</label>
+      <input type="text" name="telefono" class="form-control" value="{{ proveedor.telefono if proveedor }}">
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Calle</label>
+      <input type="text" name="calle" class="form-control" value="{{ proveedor.calle if proveedor }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Número</label>
+      <input type="text" name="numero" class="form-control" value="{{ proveedor.numero if proveedor }}">
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Comunidad</label>
+      <input type="text" name="comunidad" class="form-control" value="{{ proveedor.comunidad if proveedor }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Ciudad</label>
+      <input type="text" name="ciudad" class="form-control" value="{{ proveedor.ciudad if proveedor }}">
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Página Web</label>
+    <input type="url" name="pagina_web" class="form-control" value="{{ proveedor.pagina_web if proveedor }}">
+  </div>
+  <button type="submit" class="btn btn-success">💾 Guardar</button>
+  <a href="{{ url_for('vista_proveedores') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

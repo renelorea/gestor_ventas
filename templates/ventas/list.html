@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Ventas</h2>
+<a href="/ventas/nueva" class="btn btn-primary mb-3">➕ Nueva Venta</a>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for v in ventas %}
+    <tr>
+      <td>{{ v.id }}</td>
+      <td>{{ v.cliente.nombre }}</td>
+      <td>{{ v.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td>${{ "%.2f"|format(v.total) }}</td>
+      <td>
+        <a href="/ventas/{{ v.id }}" class="btn btn-sm btn-info">👁️ Ver</a>
+        <a href="/ventas/{{ v.id }}/eliminar" class="btn btn-sm btn-danger">🗑️</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

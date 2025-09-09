@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Proveedores</h2>
+<a href="/proveedores/nuevo" class="btn btn-primary mb-3">➕ Nuevo Proveedor</a>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th><th>Nombre</th><th>Teléfono</th><th>Ciudad</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in proveedores %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.nombre }}</td>
+      <td>{{ p.telefono }}</td>
+      <td>{{ p.ciudad }}</td>
+      <td>
+        <a href="/proveedores/{{ p.id }}/editar" class="btn btn-sm btn-warning">✏️</a>
+        <a href="/proveedores/{{ p.id }}/eliminar" class="btn btn-sm btn-danger">🗑️</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
