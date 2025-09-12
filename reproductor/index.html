@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor MP3</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="player-container">
+      <h2>Reproductor de Música MP3</h2>
+      <div class="artwork">
+        <img src="https://via.placeholder.com/200" alt="Portada del álbum">
+      </div>
+      <div class="song-info">
+        <h3 class="song-title">Nombre de la Canción</h3>
+        <p class="artist-name">Nombre del Artista</p>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar"></div>
+      </div>
+      <div class="controls">
+        <button id="play-pause-btn">▶️</button>
+        <button id="stop-btn">⏹️</button>
+        <button id="prev-btn">⏮️</button>
+        <button id="next-btn">⏭️</button>
+      </div>
+      <audio id="audio-player" src="tu_cancion.mp3"></audio>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -8,14 +8,30 @@
       <input type="text" name="nombre" class="form-control" value="{{ cliente.nombre if cliente }}">
     </div>
     <div class="col">
+      <label class="form-label">Calle</label>
+      <input type="text" name="calle" class="form-control" value="{{ cliente.calle if cliente }}">
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Número</label>
+      <input type="text" name="numero" class="form-control" value="{{ cliente.numero if cliente }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Comunidad</label>
+      <input type="text" name="comunidad" class="form-control" value="{{ cliente.comunidad if cliente }}">
+    </div>
+  </div>
+  <div class="row mb-3">
+    <div class="col">
       <label class="form-label">Ciudad</label>
       <input type="text" name="ciudad" class="form-control" value="{{ cliente.ciudad if cliente }}">
     </div>
-  </div>
-  <div class="mb-3">
-    <label class="form-label">Teléfonos</label>
-    <input type="text" name="telefonos" class="form-control" placeholder="Separar con comas" 
-           value="{{ ','.join(cliente.telefonos) if cliente }}">
+    <div class="col">
+      <label class="form-label">Teléfonos</label>
+      <input type="text" name="telefonos" class="form-control" placeholder="Separar con comas"
+       value="{% if cliente and cliente.telefonos %}{% for t in cliente.telefonos %}{{ t.telefono }}{% if not loop.last %},{% endif %}{% endfor %}{% else %}{% endif %}">
+    </div>
   </div>
   <button type="submit" class="btn btn-success">💾 Guardar</button>
 </form>

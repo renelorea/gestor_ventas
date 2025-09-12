@@ -29,13 +29,14 @@ class Cliente(db.Model):
     numero = db.Column(db.String(20), nullable=False)
     comunidad = db.Column(db.String(120), nullable=False)
     ciudad = db.Column(db.String(120), nullable=False)
-    telefonos = db.relationship("ClienteTelefono", backref="cliente", cascade="all, delete-orphan")
-
+    telefonos = db.relationship("ClienteTelefono", backref="cliente", lazy="joined")
+    
 class ClienteTelefono(db.Model):
     __tablename__ = "clientes_telefonos"
     id = db.Column(db.Integer, primary_key=True)
     cliente_id = db.Column(db.Integer, db.ForeignKey("clientes.id"), nullable=False)
     telefono = db.Column(db.String(30), nullable=False)
+
 
 class Producto(db.Model):
     __tablename__ = "productos"
@@ -183,6 +184,45 @@ def crear_cliente_html():
     db.session.commit()
     return redirect(url_for("vista_clientes"))
 
+@app.get("/clientes/<int:pid>/editar")
+def editar_cliente_form(pid):
+    return render_template("clientes/form.html", cliente=Cliente.query.get_or_404(pid))
+
+
+@app.post("/clientes/<int:pid>/editar")
+def editar_cliente(pid):
+    c = Cliente.query.get_or_404(pid)
+    data = request.form
+
+    # Actualizar campos del cliente
+    c.nombre = data["nombre"]
+    c.calle = data["calle"]
+    c.numero = data["numero"]
+    c.comunidad = data["comunidad"]
+    c.ciudad = data["ciudad"]
+    db.session.add(c)
+    db.session.flush()
+
+    # Eliminar teléfonos anteriores
+    ClienteTelefono.query.filter_by(cliente_id=c.id).delete()
+
+    # Agregar nuevos teléfonos únicos
+    telefonos = set(t.strip() for t in data.get("telefonos", "").split(",") if t.strip())
+    for t in telefonos:
+        db.session.add(ClienteTelefono(cliente_id=c.id, telefono=t))
+
+    db.session.commit()
+    return redirect(url_for("vista_clientes"))
+
+
+
+@app.get("/clientes/<int:pid>/eliminar")
+def eliminar_cliente_html(pid):
+    db.session.delete(Cliente.query.get_or_404(pid))
+    db.session.commit()
+    return redirect(url_for("vista_clientes"))
+
+
 # ------- PRODUCTOS -------
 
 @app.get("/productos")
@@ -201,6 +241,33 @@ def crear_producto_html():
     db.session.add(p)
     db.session.commit()
     return redirect(url_for("vista_productos"))
+
+@app.get("/productos/<int:pid>/editar")
+def editar_producto_form(pid):
+    return render_template("productos/form.html", producto=Producto.query.get_or_404(pid))
+
+
+@app.post("/productos/<int:pid>/editar")
+def actualizar_producto(pid):
+    producto = Producto.query.get_or_404(pid)
+    data = request.form
+
+    producto.sku = data["sku"]
+    producto.nombre = data["nombre"]
+    producto.precio = data["precio"]
+    producto.stock = data["stock"]
+
+    db.session.commit()
+    return redirect(url_for("vista_productos"))
+
+@app.get("/productos/<int:pid>/eliminar")
+def eliminar_producto(pid):
+    producto = Producto.query.get_or_404(pid)
+    db.session.delete(producto)
+    db.session.commit()
+    return redirect(url_for("vista_productos"))
+
+
 
 # ------- VENTAS -------
 
