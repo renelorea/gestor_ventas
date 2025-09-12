@@ -2,6 +2,8 @@
 -- Script SQL — Sistema de Gestión de Ventas
 -- =========================================================
 
+DROP database gestion_ventas;
+
 CREATE DATABASE IF NOT EXISTS gestion_ventas
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;
@@ -49,13 +51,24 @@ CREATE TABLE clientes_telefonos (
 -- =======================
 -- Tabla: productos
 -- =======================
+
+CREATE TABLE categorias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
 CREATE TABLE productos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     sku VARCHAR(50) NOT NULL UNIQUE,
     nombre VARCHAR(150) NOT NULL,
     precio DECIMAL(12,2) NOT NULL,
-    stock INT NOT NULL DEFAULT 0
+    stock INT NOT NULL DEFAULT 0,
+    categoria_id INT,
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
 
 -- =======================
 -- Tabla: ventas
@@ -86,49 +99,37 @@ CREATE TABLE ventas_partidas (
         FOREIGN KEY (producto_id) REFERENCES productos(id)
 ) ENGINE=InnoDB;
 
+INSERT INTO clientes (nombre, calle, numero, comunidad, ciudad)
+VALUES 
+  ('Juan Pérez', 'Av. Reforma', '123', 'Centro', 'Ciudad de México'),
+  ('Ana Gómez', 'Calle 5', '45B', 'Las Palmas', 'Guadalajara'),
+  ('Luis Torres', 'Boulevard Norte', '88', 'Industrial', 'Monterrey');
 
-USE gestion_ventas;
 
--- ===== Proveedores =====
-INSERT INTO proveedores (nombre, calle, numero, comunidad, ciudad, telefono, pagina_web) VALUES
-('Distribuidora Norte', 'Av. Principal', '101', 'Centro', 'Madrid', '911111111', 'http://distribuidor-norte.com'),
-('Importadora Sur', 'Calle Falsa', '202', 'Sur', 'Sevilla', '955222222', 'http://importadora-sur.com'),
-('Mayorista Este', 'Calle Mayor', '33', 'Este', 'Valencia', '963333333', 'http://mayorista-este.com'),
-('Proveedora Oeste', 'Gran Vía', '44', 'Oeste', 'Barcelona', '934444444', 'http://proveedora-oeste.com'),
-('Global Supplies', 'Calle Comercio', '55', 'Norte', 'Bilbao', '944555555', 'http://globalsupplies.com');
+INSERT INTO clientes_telefonos (cliente_id, telefono)
+VALUES 
+  (1, '555-1234'),
+  (1, '555-5678'),
+  (2, '333-9876'),
+  (3, '818-4567');
 
--- ===== Clientes =====
-INSERT INTO clientes (nombre, calle, numero, comunidad, ciudad) VALUES
-('Juan Pérez', 'Calle Luna', '10', 'Centro', 'Madrid'),
-('María García', 'Av. Sol', '20', 'Sur', 'Sevilla'),
-('Carlos Ruiz', 'Calle Estrella', '30', 'Este', 'Valencia'),
-('Ana López', 'Calle Mar', '40', 'Oeste', 'Barcelona'),
-('Pedro Torres', 'Av. Río', '50', 'Norte', 'Bilbao');
 
--- Teléfonos de clientes
-INSERT INTO clientes_telefonos (cliente_id, telefono) VALUES
-(1, '600111111'), (1, '600222222'),
-(2, '600333333'),
-(3, '600444444'), (3, '600555555'),
-(4, '600666666'),
-(5, '600777777');
+INSERT INTO proveedores (nombre, calle, numero, comunidad, ciudad, telefono, pagina_web)
+VALUES 
+  ('Distribuidora Central', 'Av. Juárez', '101', 'Centro', 'Puebla', '222-3344', 'https://central.com'),
+  ('Tech Supplies', 'Calle 8', '77', 'Tecnológico', 'Querétaro', '442-7788', 'https://techsupplies.mx');
 
--- ===== Productos =====
-INSERT INTO productos (sku, nombre, precio, stock) VALUES
-('P001', 'Laptop HP', 750.00, 10),
-('P002', 'Mouse Logitech', 25.00, 50),
-('P003', 'Teclado Mecánico', 60.00, 30),
-('P004', 'Monitor Samsung 24"', 180.00, 15),
-('P005', 'Impresora Epson', 120.00, 20);
 
--- ===== Ventas =====
-INSERT INTO ventas (cliente_id, fecha, total) VALUES
-(1, NOW(), 775.00),
-(2, NOW(), 245.00);
+INSERT INTO categorias (nombre)
+VALUES 
+  ('Electrónica'),
+  ('Papelería'),
+  ('Alimentos');
 
--- Partidas de ventas
-INSERT INTO ventas_partidas (venta_id, producto_id, cantidad, precio_unitario, subtotal) VALUES
-(1, 1, 1, 750.00, 750.00),  -- Laptop HP
-(1, 2, 1, 25.00, 25.00),   -- Mouse Logitech
-(2, 2, 5, 25.00, 125.00),  -- 5 Mouses
-(2, 3, 2, 60.00, 120.00);  -- 2 Teclados
+
+INSERT INTO productos (sku, nombre, precio, stock, categoria_id)
+VALUES 
+  ('ELEC-001', 'Audífonos Bluetooth', 499.99, 50, 1),
+  ('ELEC-002', 'Mouse Inalámbrico', 299.00, 30, 1),
+  ('PAPE-001', 'Cuaderno Profesional', 45.50, 100, 2),
+  ('ALIM-001', 'Caja de Galletas', 89.90, 80, 3);
