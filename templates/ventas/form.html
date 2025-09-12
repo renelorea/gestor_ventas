@@ -27,7 +27,8 @@
         <td>{{ p.nombre }}</td>
         <td>${{ "%.2f"|format(p.precio) }}</td>
         <td>
-          <input type="number" name="cant_{{ p.id }}" min="0" class="form-control cantidad" data-id="{{ p.id }}" style="width:100px">
+          <input type="number" name="cant_{{ p.id }}" min="1" class="form-control cantidad" data-id="{{ p.id }}" style="width:100px">
+
         </td>
         <td>
           <span id="subtotal_{{ p.id }}">$0.00</span>

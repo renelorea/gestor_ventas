@@ -1,9 +1,12 @@
 from flask import Flask, request, jsonify, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+from flask import flash
+import os
 
 # ------------------- CONFIGURACIÓN -------------------
 app = Flask(__name__)
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "Perrillo1981")
 app.config["SQLALCHEMY_DATABASE_URI"] = "mysql+pymysql://user1:User1234@localhost/gestion_ventas"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
@@ -287,22 +290,35 @@ def crear_venta_html():
     venta = Venta(cliente_id=data["cliente_id"])
     db.session.add(venta)
     db.session.flush()
+
     total = 0
     for producto in Producto.query.all():
-        cant = int(data.get(f"cant_{producto.id}", 0))
-        if cant > 0:
-            subtotal = cant * float(producto.precio)
-            producto.stock -= cant
-            vp = VentaPartida(
-                venta_id=venta.id, producto_id=producto.id,
-                cantidad=cant, precio_unitario=producto.precio,
-                subtotal=subtotal
-            )
-            total += subtotal
-            db.session.add(vp)
+        raw = data.get(f"cant_{producto.id}", "").strip()
+        if raw.isdigit():
+            cant = int(raw)
+            if cant > 0:
+                subtotal = cant * float(producto.precio)
+                producto.stock -= cant
+                vp = VentaPartida(
+                    venta_id=venta.id,
+                    producto_id=producto.id,
+                    cantidad=cant,
+                    precio_unitario=producto.precio,
+                    subtotal=subtotal
+                )
+                total += subtotal
+                db.session.add(vp)
+
+    # 🚫 Si no hay productos válidos, no guardar la venta
+    if total == 0:
+        flash("Debes seleccionar al menos un producto con cantidad mayor a cero.", "warning")
+        db.session.rollback()
+        return redirect(url_for("form_venta"))  # o mostrar un mensaje si prefieres
+
     venta.total = total
     db.session.commit()
     return redirect(url_for("vista_ventas"))
+
 
 @app.get("/ventas/<int:vid>")
 def detalle_venta(vid):
