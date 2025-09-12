@@ -41,6 +41,12 @@ class ClienteTelefono(db.Model):
     telefono = db.Column(db.String(30), nullable=False)
 
 
+class Categoria(db.Model):
+    __tablename__ = "categorias"
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(100), unique=True, nullable=False)
+    productos = db.relationship("Producto", backref="categoria", lazy=True)
+
 class Producto(db.Model):
     __tablename__ = "productos"
     id = db.Column(db.Integer, primary_key=True)
@@ -48,6 +54,7 @@ class Producto(db.Model):
     nombre = db.Column(db.String(150), nullable=False)
     precio = db.Column(db.Numeric(12,2), nullable=False)
     stock = db.Column(db.Integer, nullable=False, default=0)
+    categoria_id = db.Column(db.Integer, db.ForeignKey("categorias.id"))
 
 class Venta(db.Model):
     __tablename__ = "ventas"
@@ -230,25 +237,31 @@ def eliminar_cliente_html(pid):
 
 @app.get("/productos")
 def vista_productos():
-    return render_template("productos/list.html", productos=Producto.query.all())
+    productos = Producto.query.options(db.joinedload(Producto.categoria)).all()
+    return render_template("productos/list.html", productos=productos)
 
 @app.get("/productos/nuevo")
 def form_producto():
-    return render_template("productos/form.html", producto=None)
+    return render_template("productos/form.html", producto=None, categorias=Categoria.query.all())
+
+@app.get("/productos/<int:pid>/editar")
+def editar_producto_form(pid):
+    producto = Producto.query.get_or_404(pid)
+    return render_template("productos/form.html", producto=producto, categorias=Categoria.query.all())
 
 @app.post("/productos/nuevo")
 def crear_producto_html():
     data = request.form
-    p = Producto(sku=data["sku"], nombre=data["nombre"],
-                 precio=data["precio"], stock=data["stock"])
+    p = Producto(
+        sku=data["sku"],
+        nombre=data["nombre"],
+        precio=data["precio"],
+        stock=data["stock"],
+        categoria_id=data.get("categoria_id") or None
+    )
     db.session.add(p)
     db.session.commit()
     return redirect(url_for("vista_productos"))
-
-@app.get("/productos/<int:pid>/editar")
-def editar_producto_form(pid):
-    return render_template("productos/form.html", producto=Producto.query.get_or_404(pid))
-
 
 @app.post("/productos/<int:pid>/editar")
 def actualizar_producto(pid):
@@ -259,17 +272,50 @@ def actualizar_producto(pid):
     producto.nombre = data["nombre"]
     producto.precio = data["precio"]
     producto.stock = data["stock"]
+    producto.categoria_id = data.get("categoria_id") or None
 
     db.session.commit()
     return redirect(url_for("vista_productos"))
 
-@app.get("/productos/<int:pid>/eliminar")
-def eliminar_producto(pid):
-    producto = Producto.query.get_or_404(pid)
-    db.session.delete(producto)
-    db.session.commit()
-    return redirect(url_for("vista_productos"))
 
+#-------- CATEGORIAS--------
+
+@app.get("/categorias")
+def vista_categorias():
+    categorias = Categoria.query.order_by(Categoria.nombre).all()
+    return render_template("categorias/list.html", categorias=categorias)
+
+@app.get("/categorias/nueva")
+def form_categoria():
+    return render_template("categorias/form.html", categoria=None)
+
+@app.post("/categorias/nueva")
+def crear_categoria():
+    data = request.form
+    c = Categoria(nombre=data["nombre"])
+    db.session.add(c)
+    db.session.commit()
+    return redirect(url_for("vista_categorias"))
+
+@app.get("/categorias/<int:cid>/editar")
+def editar_categoria_form(cid):
+    categoria = Categoria.query.get_or_404(cid)
+    return render_template("categorias/form.html", categoria=categoria)
+
+@app.post("/categorias/<int:cid>/editar")
+def actualizar_categoria(cid):
+    categoria = Categoria.query.get_or_404(cid)
+    data = request.form
+    categoria.nombre = data["nombre"]
+    db.session.commit()
+    return redirect(url_for("vista_categorias"))
+
+@app.get("/categorias/<int:cid>/eliminar")
+def eliminar_categoria(cid):
+    categoria = Categoria.query.get_or_404(cid)
+    db.session.delete(categoria)
+    db.session.commit()
+    return redirect(url_for("vista_categorias"))
 
 
 # ------- VENTAS -------
